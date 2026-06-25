@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Realtime Detection</title>
+
+<link
+rel="stylesheet"
+href="{{ url_for('static',
+filename='css/style.css') }}"
+>
+
+<script>
+
+async function setMode(mode){
+
+    try{
+
+        const response = await fetch(
+            "/set_mode",
+            {
+                method:"POST",
+
+                headers:{
+                    "Content-Type":
+                    "application/json"
+                },
+
+                body:JSON.stringify({
+                    mode:mode
+                })
+            }
+        );
+
+        const data =
+            await response.json();
+
+        if(data.success){
+
+            document
+            .getElementById(
+                "active-mode"
+            )
+            .innerText = mode;
+
+            const buttons =
+            document.querySelectorAll(
+                ".mode-btn"
+            );
+
+            buttons.forEach(btn => {
+
+                btn.classList.remove(
+                    "active-mode-btn"
+                );
+
+            });
+
+            if(mode==="ALPHABET"){
+
+                document
+                .getElementById(
+                    "btn-alphabet"
+                )
+                .classList.add(
+                    "active-mode-btn"
+                );
+
+            }
+
+            else if(mode==="NUMBERS"){
+
+                document
+                .getElementById(
+                    "btn-numbers"
+                )
+                .classList.add(
+                    "active-mode-btn"
+                );
+
+            }
+
+            else if(mode==="WORDS"){
+
+                document
+                .getElementById(
+                    "btn-words"
+                )
+                .classList.add(
+                    "active-mode-btn"
+                );
+
+            }
+
+        }
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+        alert(
+            "Gagal mengubah mode!"
+        );
+
+    }
+
+}
+
+async function updatePrediction(){
+
+    try{
+
+        const response =
+        await fetch(
+            "/get_prediction"
+        );
+
+        const data =
+        await response.json();
+
+        document
+        .getElementById(
+            "result-text"
+        )
+        .innerText =
+        data.prediction || "-";
+
+    }
+
+    catch(error){
+
+        console.log(error);
+
+    }
+
+}
+
+window.onload = function(){
+
+    document
+    .getElementById(
+        "active-mode"
+    )
+    .innerText = "ALPHABET";
+
+    updatePrediction();
+
+}
+
+setInterval(
+    updatePrediction,
+    300
+);
+
+</script>
+
+</head>
+
+<body>
+
+<nav>
+
+<div class="logo">
+
+Sign Language AI
+
+</div>
+
+<div class="nav-links">
+
+<a href="/">Home</a>
+
+<a href="/detect">
+Detection
+</a>
+
+<a href="/learn">
+Learn
+</a>
+
+<a href="/about">
+About
+</a>
+
+</div>
+
+</nav>
+
+<h1 class="section-title">
+
+Realtime Detection
+
+</h1>
+
+<div class="detect-container">
+
+<div class="mode-buttons">
+
+<button
+id="btn-alphabet"
+class="mode-btn active-mode-btn"
+onclick="setMode('ALPHABET')">
+
+ALPHABET
+
+</button>
+
+<button
+id="btn-numbers"
+class="mode-btn"
+onclick="setMode('NUMBERS')">
+
+NUMBERS
+
+</button>
+
+<button
+id="btn-words"
+class="mode-btn"
+onclick="setMode('WORDS')">
+
+WORDS
+
+</button>
+
+</div>
+
+<div class="detect-grid">
+
+<div class="camera-box">
+
+<img
+src="{{ url_for('video_feed') }}"
+style="
+width:100%;
+border-radius:20px;
+max-height:600px;
+object-fit:cover;
+">
+
+</div>
+
+<div class="result-box">
+
+<h2>
+
+Hasil Deteksi
+
+</h2>
+
+<div
+id="result-text"
+class="result-value">
+
+-
+
+</div>
+
+<div class="status-card">
+
+<p>
+
+Mode Aktif
+
+</p>
+
+<strong
+id="active-mode">
+
+ALPHABET
+
+</strong>
+
+</div>
+
+<div class="status-card">
+
+<p>
+
+Status
+
+</p>
+
+<strong>
+
+Ready
+
+</strong>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+
+</html>
